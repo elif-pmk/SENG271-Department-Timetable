@@ -1,29 +1,88 @@
+
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
 
-        Scanner input = new Scanner(System.in);
+        // COURSE
+        Course c1 = new Course("SENG301", "Algorithms", 3, 3, 0, 45, "CLASSROOM");
 
-        System.out.println("DEPARTMENT TIMETABLE SYSTEM");
+        System.out.println("Course Code: " + c1.courseCode);
+        System.out.println("Course Title: " + c1.courseTitle);
+        System.out.println("Year Group: " + c1.yearGroup);
+        System.out.println("Theory Hours: " + c1.theoryHours);
+        System.out.println("Lab Hours: " + c1.labHours);
+        System.out.println("Student Count: " + c1.studentCount);
+        System.out.println("Room Type: " + c1.roomType);
 
-        System.out.println("1. Generate Timetable");
-        System.out.println("2. View Timetable");
-        System.out.println("3. Exit");
+        // ROOM
+        Room room1 = new Room("B201", "CLASSROOM", 60);
 
-        System.out.print("Enter your choice: ");
-        int choice = input.nextInt();
+        System.out.println("Room ID: " + room1.roomId);
+        System.out.println("Room Capacity: " + room1.capacity);
 
-        if (choice == 1) {
-            System.out.println("Generate Timetable selected.");
-        } else if (choice == 2) {
-            System.out.println("View Timetable selected.");
-        } else if (choice == 3) {
-            System.out.println("Exiting program...");
+        if (room1.hasEnoughCapacity(c1.studentCount)) {
+            System.out.println("Room capacity is sufficient.");
         } else {
-            System.out.println("Invalid choice!");
+            System.out.println("Room capacity is insufficient.");
+        }
+
+        // TIME SLOT
+        TimeSlot t1 = new TimeSlot("Monday", 9, 11);
+
+        System.out.println("Day: " + t1.day);
+        System.out.println("Start Hour: " + t1.startHour);
+        System.out.println("End Hour: " + t1.endHour);
+
+        if (t1.isValid()) {
+            System.out.println("Time slot is valid.");
+        } else {
+            System.out.println("Time slot is invalid.");
+        }
+        Timetable timetable = new Timetable();
+Scheduler scheduler = new Scheduler(timetable);
+
+System.out.println("Scheduler Capacity Check: "
+        + scheduler.checkRoomCapacity(c1, room1));
+
+System.out.println("Scheduler Room Type Check: "
+        + scheduler.checkRoomType(c1, room1));
+
+System.out.println("Scheduler Time Check: "
+        + scheduler.checkTimeSlot(t1));
+
+scheduler.generateTimetable();
+
+timetable.addAssignment("Monday 09:00 - SENG301 - B201");
+timetable.addAssignment("Tuesday 11:00 - SENG201 - LAB101");
+
+timetable.displayTimetable();   
+        // MAIN MENU
+        Scanner input = new Scanner(System.in);
+        int choice = 0;
+
+        while (choice != 3) {
+
+            System.out.println("\nDEPARTMENT TIMETABLE SYSTEM");
+            System.out.println("1. Generate Timetable");
+            System.out.println("2. View Timetable");
+            System.out.println("3. Exit");
+
+            System.out.print("Enter your choice: ");
+            choice = input.nextInt();
+
+            if (choice == 1) {
+                System.out.println("Generate Timetable selected.");
+            } else if (choice == 2) {
+                System.out.println("View Timetable selected.");
+            } else if (choice == 3) {
+                System.out.println("Exiting program...");
+            } else {
+                System.out.println("Invalid choice!");
+            }
         }
 
         input.close();
     }
 }
+
