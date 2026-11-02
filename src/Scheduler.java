@@ -7,11 +7,11 @@ public class Scheduler {
     }
 
     public boolean checkRoomCapacity(Course course, Room room) {
-        return room.hasEnoughCapacity(course.studentCount);
+        return room.hasEnoughCapacity(course.getStudentCount());
     }
 
     public boolean checkRoomType(Course course, Room room) {
-        return room.hasCorrectType(course.roomType);
+        return room.hasCorrectType(course.getRoomType());
     }
 
     public boolean checkTimeSlot(TimeSlot slot) {
