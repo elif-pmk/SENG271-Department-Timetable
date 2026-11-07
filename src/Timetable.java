@@ -1,25 +1,28 @@
 import java.util.ArrayList;
+import java.util.List;
 
 public class Timetable {
-
-    ArrayList<String> assignments;
+    private List<String> scheduledSessions;
 
     public Timetable() {
-        assignments = new ArrayList<>();
+        this.scheduledSessions = new ArrayList<>();
     }
 
-    public void addAssignment(String assignment) {
-        assignments.add(assignment);
+    public void addSession(String sessionDetails) {
+        this.scheduledSessions.add(sessionDetails);
     }
 
-    public void displayTimetable() {
-        System.out.println("WEEKLY TIMETABLE");
+    public List<String> getScheduledSessions() {
+        return scheduledSessions;
+    }
 
-        if (assignments.isEmpty()) {
-            System.out.println("No courses scheduled yet.");
+    public void printTimetable() {
+        System.out.println("=== WEEKLY TIMETABLE ===");
+        if (scheduledSessions.isEmpty()) {
+            System.out.println("No sessions scheduled yet.");
         } else {
-            for (String assignment : assignments) {
-                System.out.println(assignment);
+            for (String session : scheduledSessions) {
+                System.out.println(session);
             }
         }
     }

@@ -1,88 +1,53 @@
-
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int choice = -1;
 
-        // COURSE
-        Course c1 = new Course("SENG301", "Algorithms", 3, 3, 0, 45, "CLASSROOM");
+        while (choice != 0) {
+            printMenu();
+            String line = in.nextLine().trim();
 
-        System.out.println("Course Code: " + c1.getCourseCode());
-        System.out.println("Course Title: " + c1.getCourseTitle());
-        System.out.println("Year Group: " + c1.getYearGroup());
-        System.out.println("Theory Hours: " + c1.getTheoryHours());
-        System.out.println("Lab Hours: " + c1.getLabHours());
-        System.out.println("Student Count: " + c1.getStudentCount());
-        System.out.println("Room Type: " + c1.getRoomType());
+            try {
+                choice = Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a number from the menu.\n");
+                continue;
+            }
 
-        // ROOM
-        Room room1 = new Room("B201", "CLASSROOM", 60);
-
-        System.out.println("Room ID: " + room1.getRoomId());
-        System.out.println("Room Capacity: " + room1.getCapacity());
-
-        if (room1.hasEnoughCapacity(c1.getStudentCount())) {
-            System.out.println("Room capacity is sufficient.");
-        } else {
-            System.out.println("Room capacity is insufficient.");
-        }
-
-        // TIME SLOT
-        TimeSlot t1 = new TimeSlot("Monday", 9, 11);
-
-        System.out.println("Day: " + t1.getDay());
-        System.out.println("Start Hour: " + t1.getStartHour());
-        System.out.println("End Hour: " + t1.getEndHour());
-
-        if (t1.isValid()) {
-            System.out.println("Time slot is valid.");
-        } else {
-            System.out.println("Time slot is invalid.");
-        }
-        Timetable timetable = new Timetable();
-Scheduler scheduler = new Scheduler(timetable);
-
-System.out.println("Scheduler Capacity Check: "
-        + scheduler.checkRoomCapacity(c1, room1));
-
-System.out.println("Scheduler Room Type Check: "
-        + scheduler.checkRoomType(c1, room1));
-
-System.out.println("Scheduler Time Check: "
-        + scheduler.checkTimeSlot(t1));
-
-scheduler.generateTimetable();
-
-timetable.addAssignment("Monday 09:00 - SENG301 - B201");
-timetable.addAssignment("Tuesday 11:00 - SENG201 - LAB101");
-
-timetable.displayTimetable();   
-        // MAIN MENU
-        Scanner input = new Scanner(System.in);
-        int choice = 0;
-
-        while (choice != 3) {
-
-            System.out.println("\nDEPARTMENT TIMETABLE SYSTEM");
-            System.out.println("1. Generate Timetable");
-            System.out.println("2. View Timetable");
-            System.out.println("3. Exit");
-
-            System.out.print("Enter your choice: ");
-            choice = input.nextInt();
-
-            if (choice == 1) {
-                System.out.println("Generate Timetable selected.");
-            } else if (choice == 2) {
-                System.out.println("View Timetable selected.");
-            } else if (choice == 3) {
-                System.out.println("Exiting program...");
-            } else {
-                System.out.println("Invalid choice!");
+            switch (choice) {
+                case 1 -> System.out.println("Load input data: not implemented yet.\n");
+                case 2 -> System.out.println("Generate timetable automatically: not implemented yet.\n");
+                case 3 -> System.out.println("View timetable by year group: not implemented yet.\n");
+                case 4 -> System.out.println("View all scheduled sessions: not implemented yet.\n");
+                case 5 -> System.out.println("View unscheduled sessions and warnings: not implemented yet.\n");
+                case 6 -> System.out.println("Modify / remove an assignment: not implemented yet.\n");
+                case 7 -> System.out.println("Generate classroom request email: not implemented yet.\n");
+                case 8 -> System.out.println("Save timetable to file: not implemented yet.\n");
+                case 0 -> System.out.println("Goodbye.");
+                default -> System.out.println("Unknown option: " + choice + "\n");
             }
         }
+        in.close();
+    }
 
-        input.close();
+    private static void printMenu() {
+        System.out.println("====================================================");
+        System.out.println(" DEPARTMENT COURSE TIMETABLE MANAGEMENT SYSTEM");
+        System.out.println(" Software Engineering Department");
+        System.out.println("====================================================");
+        System.out.println(" 1. Load input data");
+        System.out.println(" 2. Generate timetable automatically");
+        System.out.println(" 3. View timetable by year group");
+        System.out.println(" 4. View all scheduled sessions");
+        System.out.println(" 5. View unscheduled sessions and warnings");
+        System.out.println(" 6. Modify / remove an assignment");
+        System.out.println(" 7. Generate classroom request email");
+        System.out.println(" 8. Save timetable to file");
+        System.out.println(" 0. Exit");
+        System.out.print("Select an option: ");
     }
 }
+
 
