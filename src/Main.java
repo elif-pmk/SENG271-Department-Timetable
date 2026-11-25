@@ -2,52 +2,103 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Scanner in = new Scanner(System.in);
-        int choice = -1;
+        Scanner scanner = new Scanner(System.in);
+        DataLoader dataLoader = new DataLoader();
+        Timetable timetable = new Timetable();
+        Scheduler scheduler = new Scheduler();
 
-        while (choice != 0) {
-            printMenu();
-            String line = in.nextLine().trim();
+        boolean dataLoaded = false;
+        boolean scheduleGenerated = false;
 
+        while (true) {
+            System.out.println("\n==============================================");
+            System.out.println("  DEPARTMENT COURSE TIMETABLE SYSTEM (TEAM 04)");
+            System.out.println("==============================================");
+            System.out.println("1. Load Data Files (data/)");
+            System.out.println("2. Generate Automatic Timetable");
+            System.out.println("3. View Weekly Timetable by Year Group (1-4)");
+            System.out.println("4. View All Scheduled Sessions");
+            System.out.println("5. View Unscheduled Sessions & Conflict Report");
+            System.out.println("6. Manual Move / Remove Session (Checkpoint 3)");
+            System.out.println("7. Generate Room Request Email Draft (Checkpoint 3)");
+            System.out.println("8. Export Timetable to File (Checkpoint 3)");
+            System.out.println("0. Exit");
+            System.out.print("Select an option: ");
+
+            String input = scanner.nextLine().trim();
+            int choice;
             try {
-                choice = Integer.parseInt(line);
+                choice = Integer.parseInt(input);
             } catch (NumberFormatException e) {
-                System.out.println("Please enter a number from the menu.\n");
+                System.out.println("[!] Invalid input. Please enter a number between 0 and 8.");
                 continue;
             }
 
             switch (choice) {
-                case 1 -> System.out.println("Load input data: not implemented yet.\n");
-                case 2 -> System.out.println("Generate timetable automatically: not implemented yet.\n");
-                case 3 -> System.out.println("View timetable by year group: not implemented yet.\n");
-                case 4 -> System.out.println("View all scheduled sessions: not implemented yet.\n");
-                case 5 -> System.out.println("View unscheduled sessions and warnings: not implemented yet.\n");
-                case 6 -> System.out.println("Modify / remove an assignment: not implemented yet.\n");
-                case 7 -> System.out.println("Generate classroom request email: not implemented yet.\n");
-                case 8 -> System.out.println("Save timetable to file: not implemented yet.\n");
-                case 0 -> System.out.println("Goodbye.");
-                default -> System.out.println("Unknown option: " + choice + "\n");
+                case 1:
+                    dataLoader.loadAll("data");
+                    dataLoader.printLoadSummary();
+                    dataLoaded = true;
+                    scheduleGenerated = false;
+                    break;
+
+                case 2:
+                    if (!dataLoaded) {
+                        System.out.println("[!] Please load data files first (Option 1).");
+                        break;
+                    }
+                    scheduler.generateTimetable(dataLoader, timetable);
+                    scheduleGenerated = true;
+                    break;
+
+                case 3:
+                    if (!scheduleGenerated) {
+                        System.out.println("[!] Please generate the timetable first (Option 2).");
+                        break;
+                    }
+                    System.out.print("Enter Year Group (1, 2, 3, or 4): ");
+                    try {
+                        int year = Integer.parseInt(scanner.nextLine().trim());
+                        if (year < 1 || year > 4) {
+                            System.out.println("[!] Year group must be between 1 and 4.");
+                        } else {
+                            timetable.printYearTimetable(year);
+                        }
+                    } catch (NumberFormatException e) {
+                        System.out.println("[!] Invalid year input.");
+                    }
+                    break;
+
+                case 4:
+                    if (!scheduleGenerated) {
+                        System.out.println("[!] Please generate the timetable first (Option 2).");
+                        break;
+                    }
+                    timetable.printAllScheduledSessions();
+                    break;
+
+                case 5:
+                    if (!scheduleGenerated) {
+                        System.out.println("[!] Please generate the timetable first (Option 2).");
+                        break;
+                    }
+                    timetable.printConflictReport();
+                    break;
+
+                case 6:
+                case 7:
+                case 8:
+                    System.out.println("[Info] This feature is scheduled for Checkpoint 3 (Weeks 11-13).");
+                    break;
+
+                case 0:
+                    System.out.println("Exiting system. Goodbye!");
+                    scanner.close();
+                    return;
+
+                default:
+                    System.out.println("[!] Invalid option. Please choose 0-8.");
             }
         }
-        in.close();
-    }
-
-    private static void printMenu() {
-        System.out.println("====================================================");
-        System.out.println(" DEPARTMENT COURSE TIMETABLE MANAGEMENT SYSTEM");
-        System.out.println(" Software Engineering Department");
-        System.out.println("====================================================");
-        System.out.println(" 1. Load input data");
-        System.out.println(" 2. Generate timetable automatically");
-        System.out.println(" 3. View timetable by year group");
-        System.out.println(" 4. View all scheduled sessions");
-        System.out.println(" 5. View unscheduled sessions and warnings");
-        System.out.println(" 6. Modify / remove an assignment");
-        System.out.println(" 7. Generate classroom request email");
-        System.out.println(" 8. Save timetable to file");
-        System.out.println(" 0. Exit");
-        System.out.print("Select an option: ");
     }
 }
-
-
