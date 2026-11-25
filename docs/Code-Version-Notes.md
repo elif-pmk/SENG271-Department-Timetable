@@ -20,3 +20,12 @@
 - Implemented `Timetable.printYearTimetable(year)` for weekly grid display and per-year unscheduled session summary (Screen 4 – Option 3).
 - Implemented `Timetable.printAllScheduledSessions()` for full schedule listing (Option 4).
 - Implemented `Timetable.printConflictReport()` separating unscheduled sessions into `NO ROOM` and `CONSTRAINT` categories alongside soft constraint warnings (Screen 5 – Option 5).
+## Code v4 (Checkpoint 2 - Core Scheduling & Conflict Detection)
+- **Date:** 2026-11-25
+- **Authors:** Zeynep Beyza Koca, Elif Şavlı
+- **Summary of Changes:**
+  - Implemented `DataLoader.java` to parse `courses.csv`, `rooms.csv`, `instructors.txt`, and `constraints.txt` with line-level validation and warning logs (FR-01, FR-02).
+  - Added `Session.java` and `ConstraintRule.java` to represent theory/lab blocks and special requests.
+  - Implemented `Timetable.java` and `Scheduler.java` with two-phase automatic scheduling (fixed-time requests first, then remaining sessions) and hard/soft constraint checks (`HC-01`..`HC-09`, `SC-01`..`SC-04`).
+  - Added console views for Year Group Weekly Timetable (Screen 4), All Scheduled Sessions, and Unscheduled/Conflict Report (Screen 5).
+- **Verified Commands:** `javac -d out src/*.java` and `java -cp out Main`
