@@ -1,0 +1,22 @@
+# Code Version Notes – Team 04
+
+## code-v1 (Checkpoint 1 – Initial Skeleton)
+- Created core domain classes (`Course`, `Room`, `Instructor`, `TimeSlot`, `Timetable`, `Scheduler`, `Main`) with private attributes, constructors, getters, and basic validation methods (`TimeSlot.isValid`, `Room.hasEnoughCapacity`, `Instructor.isAvailable`).
+- Implemented console main menu loop (Options 0–8) with input validation.
+
+## code-v2 (External Data Loading & Validation)
+- Added `DataLoader.java` to parse two distinct file formats: CSV (`courses.csv`, `rooms.csv`) and pipe-delimited TXT (`instructors.txt`, `constraints.txt`).
+- Added `ConstraintRule.java` and `Session.java` to represent mandatory/preferred scheduling rules and indivisible `-T` (Theory) and `-L` (Lab) blocks.
+- Extended `TimeSlot` with `parse()` and `overlapsWith()`, `Course` with `instructorId`, `Room` with `unavailableSlots`, and `Instructor` with `preferredSlots`.
+- Implemented error handling to skip malformed rows, non-numeric values, and undefined instructor/course/room references with console warnings (Screen 2).
+
+## code-v3 (Two-Stage Automatic Scheduling Engine)
+- Implemented two-stage scheduling in `Scheduler.java`:
+  - **Stage 1:** Processes `MANDATORY` `FIXED_TIME` and `FIXED_ROOM` rules (`HC-08`).
+  - **Stage 2:** Schedules remaining theory and lab blocks across `Mon–Fri 09:00–17:00` while enforcing all hard constraints (`HC-01` through `HC-09`).
+- Added soft constraint evaluation (`SC-01` lab after theory, `SC-02` instructor preferred slots, `SC-03` idle gap avoidance, `SC-04` contiguous multi-hour blocks) with fallback warning logging.
+
+## code-v4 (Checkpoint 2 Complete – Console Views & Conflict Reporting)
+- Implemented `Timetable.printYearTimetable(year)` for weekly grid display and per-year unscheduled session summary (Screen 4 – Option 3).
+- Implemented `Timetable.printAllScheduledSessions()` for full schedule listing (Option 4).
+- Implemented `Timetable.printConflictReport()` separating unscheduled sessions into `NO ROOM` and `CONSTRAINT` categories alongside soft constraint warnings (Screen 5 – Option 5).
