@@ -33,6 +33,24 @@ public class Instructor {
         return true;
     }
 
+    public boolean hasPreferences() {
+        return !preferredSlots.isEmpty();
+    }
+
+    public boolean isPreferred(TimeSlot slot) {
+        if (preferredSlots.isEmpty()) {
+            return true;
+        }
+        for (TimeSlot p : preferredSlots) {
+            if (p.getDay().equalsIgnoreCase(slot.getDay())
+                    && slot.getStartHour() >= p.getStartHour()
+                    && slot.getEndHour() <= p.getEndHour()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public String getInstructorId() {
         return instructorId;
     }
