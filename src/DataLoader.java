@@ -1,4 +1,5 @@
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -18,10 +19,14 @@ public class DataLoader {
         constraints.clear();
         warnings.clear();
 
-        loadInstructors(dataDir + "/instructors.txt");
-        loadRooms(dataDir + "/rooms.csv");
-        loadCourses(dataDir + "/courses.csv");
-        loadConstraints(dataDir + "/constraints.txt");
+        loadInstructors(new File(dataDir, "instructors.txt").getPath());
+        loadRooms(new File(dataDir, "rooms.csv").getPath());
+        loadCourses(new File(dataDir, "courses.csv").getPath());
+        loadConstraints(new File(dataDir, "constraints.txt").getPath());
+    }
+
+    public boolean hasLoadedData() {
+        return !instructors.isEmpty() && !rooms.isEmpty() && !courses.isEmpty();
     }
 
     private void loadInstructors(String filePath) {
@@ -43,6 +48,15 @@ public class DataLoader {
                     String name = parts[1].trim();
                     String unavailStr = parts[2].trim();
                     String prefStr = parts[3].trim();
+
+                    if (id.isEmpty() || name.isEmpty()) {
+                        warnings.add("instructors.txt line " + lineNum + ": Empty instructorId or name, skipped.");
+                        continue;
+                    }
+                    if (findInstructorById(id) != null) {
+                        warnings.add("instructors.txt line " + lineNum + ": Duplicate instructorId '" + id + "', skipped.");
+                        continue;
+                    }
 
                     Instructor inst = new Instructor(id, name);
                     if (!unavailStr.equalsIgnoreCase("NONE")) {
@@ -83,6 +97,24 @@ public class DataLoader {
                     String id = parts[0].trim();
                     String type = parts[1].trim();
                     int cap = Integer.parseInt(parts[2].trim());
+
+                    if (id.isEmpty()) {
+                        warnings.add("rooms.csv line " + lineNum + ": Empty roomId, skipped.");
+                        continue;
+                    }
+                    if (findRoomById(id) != null) {
+                        warnings.add("rooms.csv line " + lineNum + ": Duplicate roomId '" + id + "', skipped.");
+                        continue;
+                    }
+                    if (!type.equalsIgnoreCase("Classroom") && !type.equalsIgnoreCase("Laboratory")) {
+                        warnings.add("rooms.csv line " + lineNum + ": Invalid room type '" + type + "', skipped.");
+                        continue;
+                    }
+                    if (cap <= 0) {
+                        warnings.add("rooms.csv line " + lineNum + ": Room capacity must be > 0, skipped.");
+                        continue;
+                    }
+
                     Room room = new Room(id, type, cap);
 
                     if (parts.length >= 4 && !parts[3].trim().equalsIgnoreCase("NONE")) {
@@ -123,6 +155,26 @@ public class DataLoader {
                     int lab = Integer.parseInt(parts[5].trim());
                     int students = Integer.parseInt(parts[6].trim());
 
+                    if (code.isEmpty() || title.isEmpty()) {
+                        warnings.add("courses.csv line " + lineNum + ": Empty courseCode or title, skipped.");
+                        continue;
+                    }
+                    if (findCourseByCode(code) != null) {
+                        warnings.add("courses.csv line " + lineNum + ": Duplicate courseCode '" + code + "', skipped.");
+                        continue;
+                    }
+                    if (year < 1 || year > 4) {
+                        warnings.add("courses.csv line " + lineNum + ": Year group must be 1-4 for " + code + ", skipped.");
+                        continue;
+                    }
+                    if (theory < 0 || lab < 0 || (theory == 0 && lab == 0)) {
+                        warnings.add("courses.csv line " + lineNum + ": Invalid theory/lab hours for " + code + ", skipped.");
+                        continue;
+                    }
+                    if (students <= 0) {
+                        warnings.add("courses.csv line " + lineNum + ": Student count must be > 0 for " + code + ", skipped.");
+                        continue;
+                    }
                     if (findInstructorById(instId) == null) {
                         warnings.add("courses.csv line " + lineNum + ": Unknown instructorId '" + instId + "' for " + code + ", skipped.");
                         continue;
@@ -157,6 +209,14 @@ public class DataLoader {
                 String ruleType = parts[3].trim();
                 String value = parts[4].trim();
 
+                if (!priority.equalsIgnoreCase("MANDATORY") && !priority.equalsIgnoreCase("PREFERRED")) {
+                    warnings.add("constraints.txt line " + lineNum + ": Invalid priority '" + priority + "', rule ignored.");
+                    continue;
+                }
+                if (!sessionType.equalsIgnoreCase("T") && !sessionType.equalsIgnoreCase("L")) {
+                    warnings.add("constraints.txt line " + lineNum + ": Invalid sessionType '" + sessionType + "', rule ignored.");
+                    continue;
+                }
                 if (findCourseByCode(courseCode) == null) {
                     warnings.add("constraints.txt line " + lineNum + ": Unknown courseCode '" + courseCode + "', rule ignored.");
                     continue;
@@ -201,18 +261,24 @@ public class DataLoader {
         return null;
     }
 
-    public void printLoadSummary() {
-        System.out.println("\n=== DATA LOADING SUMMARY ===");
-        System.out.println("Loaded Instructors : " + instructors.size());
-        System.out.println("Loaded Rooms       : " + rooms.size());
-        System.out.println("Loaded Courses     : " + courses.size());
-        System.out.println("Loaded Constraints : " + constraints.size());
+    public String formatLoadSummary() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n=== DATA LOADING SUMMARY ===\n");
+        sb.append("Loaded Instructors : ").append(instructors.size()).append("\n");
+        sb.append("Loaded Rooms       : ").append(rooms.size()).append("\n");
+        sb.append("Loaded Courses     : ").append(courses.size()).append("\n");
+        sb.append("Loaded Constraints : ").append(constraints.size()).append("\n");
         if (!warnings.isEmpty()) {
-            System.out.println("\n[Warnings / Skipped Entries]");
+            sb.append("\n[Warnings / Skipped Entries]\n");
             for (String w : warnings) {
-                System.out.println(" - " + w);
+                sb.append(" - ").append(w).append("\n");
             }
         }
+        return sb.toString();
+    }
+
+    public void printLoadSummary() {
+        System.out.print(formatLoadSummary());
     }
 
     public List<Instructor> getInstructors() { return instructors; }

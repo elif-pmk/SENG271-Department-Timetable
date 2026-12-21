@@ -1,0 +1,26 @@
+To: Student Affairs Office <studentaffairs@university.edu>
+From: Department Course Timetable Coordinator (Software Engineering Department)
+Subject: Classroom / Laboratory Allocation Request - SENG101-L (Introduction to Software Engineering)
+----------------------------------------------------------------------
+
+Dear Student Affairs Office,
+
+We kindly request assistance in allocating an external laboratory for the upcoming semester timetable, as our departmental facilities do not currently have a suitable room with sufficient capacity.
+
+Session Details:
+  - Course Code & Title  : SENG101 - Introduction to Software Engineering
+  - Session Block        : SENG101-L (2 consecutive hours)
+  - Year Group           : Year 1
+  - Instructor           : Dr. Kaya (I01)
+  - Estimated Students   : 70
+  - Required Room Type   : Laboratory
+  - Suggested Time Slot  : Tue 13:00-15:00 (conflict-free for Year 1 and instructor)
+  - Shortage Reason      : HC-05/HC-06: No Laboratory with capacity >= 70 exists.
+
+Please let us know if a Laboratory accommodating at least 70 students can be assigned for the suggested time slot, or propose an available alternative.
+
+Thank you for your support.
+
+Sincerely,
+Department Course Timetable Coordinator
+Department of Software Engineering

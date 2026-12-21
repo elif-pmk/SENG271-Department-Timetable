@@ -1,0 +1,11 @@
+=== UNSCHEDULED SESSIONS & CONFLICT REPORT ===
+
+[1] NO ROOM (Capacity / Room Type Shortage):
+ - SENG101-L (Year 1, 70 students): HC-05/HC-06: No Laboratory with capacity >= 70 exists.
+ - SENG201-L (Year 2, 55 students): HC-05/HC-06: No Laboratory with capacity >= 55 exists.
+
+[2] CONSTRAINT CONFLICTS & MANUAL REMOVALS:
+ - SENG305-T [CONSTRAINT] (Year 3, Inst I04): HC-08: Cannot satisfy mandatory slot Fri 09:00-12:00 (instructor/year/room conflict or no suitable room).
+
+[3] SOFT CONSTRAINT WARNINGS (SC-01..SC-04):
+ - None
