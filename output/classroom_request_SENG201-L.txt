@@ -1,0 +1,26 @@
+To: Student Affairs Office <studentaffairs@university.edu>
+From: Department Course Timetable Coordinator (Software Engineering Department)
+Subject: Classroom / Laboratory Allocation Request - SENG201-L (Object-Oriented Programming)
+----------------------------------------------------------------------
+
+Dear Student Affairs Office,
+
+We kindly request assistance in allocating an external laboratory for the upcoming semester timetable, as our departmental facilities do not currently have a suitable room with sufficient capacity.
+
+Session Details:
+  - Course Code & Title  : SENG201 - Object-Oriented Programming
+  - Session Block        : SENG201-L (2 consecutive hours)
+  - Year Group           : Year 2
+  - Instructor           : Dr. Demir (I02)
+  - Estimated Students   : 55
+  - Required Room Type   : Laboratory
+  - Suggested Time Slot  : Tue 12:00-14:00 (conflict-free for Year 2 and instructor)
+  - Shortage Reason      : HC-05/HC-06: No Laboratory with capacity >= 55 exists.
+
+Please let us know if a Laboratory accommodating at least 55 students can be assigned for the suggested time slot, or propose an available alternative.
+
+Thank you for your support.
+
+Sincerely,
+Department Course Timetable Coordinator
+Department of Software Engineering

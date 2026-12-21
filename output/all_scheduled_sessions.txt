@@ -1,0 +1,8 @@
+=== ALL SCHEDULED SESSIONS ===
+SENG101-T  | Introduction to Software Engineering | Year 1 | Inst: I01  | Mon 09:00-12:00   | Room: A101 (Classroom)
+SENG201-T  | Object-Oriented Programming        | Year 2 | Inst: I02  | Mon 12:00-15:00   | Room: A101 (Classroom)
+SENG203-T  | Data Structures                    | Year 2 | Inst: I01  | Tue 09:00-12:00   | Room: A101 (Classroom)
+SENG203-L  | Data Structures                    | Year 2 | Inst: I01  | Mon 15:00-17:00   | Room: B202 (Laboratory)
+SENG301-T  | Software Architecture              | Year 3 | Inst: I03  | Wed 13:00-16:00   | Room: A101 (Classroom)
+SENG401-T  | Software Project Management        | Year 4 | Inst: I05  | Mon 09:00-11:00   | Room: A102 (Classroom)
+SENG401-L  | Software Project Management        | Year 4 | Inst: I05  | Tue 09:00-11:00   | Room: B202 (Laboratory)

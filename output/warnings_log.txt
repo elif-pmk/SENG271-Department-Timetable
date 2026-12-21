@@ -1,0 +1,8 @@
+=== SYSTEM WARNINGS LOG ===
+
+[1] Input Loading Warnings:
+ - courses.csv line 8: Non-numeric value (For input string: "three"), skipped.
+ - constraints.txt line 5: Unknown courseCode 'SENG499', rule ignored.
+
+[2] Soft Constraint Warnings (SC-01..SC-04):
+ - None

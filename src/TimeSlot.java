@@ -32,23 +32,55 @@ public class TimeSlot {
         if (parts.length != 2) {
             throw new IllegalArgumentException("Invalid time format: " + text);
         }
-        String day = parts[0];
-        if (!day.equalsIgnoreCase("Mon") && !day.equalsIgnoreCase("Tue")
-                && !day.equalsIgnoreCase("Wed") && !day.equalsIgnoreCase("Thu")
-                && !day.equalsIgnoreCase("Fri")) {
-            throw new IllegalArgumentException("Invalid day: " + day);
+        String day = normalizeDay(parts[0]);
+        if (day == null) {
+            throw new IllegalArgumentException("Invalid day: " + parts[0]);
         }
         String[] hours = parts[1].split("-");
         if (hours.length != 2) {
             throw new IllegalArgumentException("Invalid hour range: " + parts[1]);
         }
-        int start = Integer.parseInt(hours[0].split(":")[0]);
-        int end = Integer.parseInt(hours[1].split(":")[0]);
+        int start = parseHourToken(hours[0]);
+        int end = parseHourToken(hours[1]);
         TimeSlot slot = new TimeSlot(day, start, end);
         if (!slot.isValid()) {
             throw new IllegalArgumentException("Out of working hours (09:00-17:00): " + text);
         }
         return slot;
+    }
+
+    public static String normalizeDay(String rawDay) {
+        if (rawDay == null) return null;
+        String d = rawDay.trim();
+        if (d.equalsIgnoreCase("Mon") || d.equalsIgnoreCase("Monday")) return "Mon";
+        if (d.equalsIgnoreCase("Tue") || d.equalsIgnoreCase("Tuesday")) return "Tue";
+        if (d.equalsIgnoreCase("Wed") || d.equalsIgnoreCase("Wednesday")) return "Wed";
+        if (d.equalsIgnoreCase("Thu") || d.equalsIgnoreCase("Thursday")) return "Thu";
+        if (d.equalsIgnoreCase("Fri") || d.equalsIgnoreCase("Friday")) return "Fri";
+        return null;
+    }
+
+    public static int parseHourToken(String token) {
+        String trimmed = token.trim();
+        String[] hm = trimmed.split(":");
+        if (hm.length > 2) {
+            throw new IllegalArgumentException("Invalid hour token: " + token);
+        }
+        int hour = Integer.parseInt(hm[0]);
+        if (hm.length == 2) {
+            int minute = Integer.parseInt(hm[1]);
+            if (minute != 0) {
+                throw new IllegalArgumentException("Only whole-hour slots (:00) are supported: " + token);
+            }
+        }
+        return hour;
+    }
+
+    public boolean matches(TimeSlot other) {
+        if (other == null) return false;
+        return this.day.equalsIgnoreCase(other.day)
+                && this.startHour == other.startHour
+                && this.endHour == other.endHour;
     }
 
     public String getDay() {

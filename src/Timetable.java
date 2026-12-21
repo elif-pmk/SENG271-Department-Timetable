@@ -1,4 +1,10 @@
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class Timetable {
@@ -13,6 +19,10 @@ public class Timetable {
 
     public void clear() {
         allSessions.clear();
+        softWarnings.clear();
+    }
+
+    public void clearSoftWarnings() {
         softWarnings.clear();
     }
 
@@ -50,37 +60,72 @@ public class Timetable {
         return list;
     }
 
-    // HC-01: Ayni hocaya ayni saatte iki ders atanamaz
-    public boolean hasInstructorConflict(String instructorId, TimeSlot candidate) {
-        for (Session s : getScheduledSessions()) {
-            if (s.getCourse().getInstructorId().equalsIgnoreCase(instructorId)
-                    && s.getAssignedSlot().overlapsWith(candidate)) {
-                return true;
+    public List<Session> getNoRoomSessions() {
+        List<Session> list = new ArrayList<>();
+        for (Session s : getUnscheduledSessions()) {
+            if ("NO ROOM".equalsIgnoreCase(s.getFailureCategory())) {
+                list.add(s);
             }
         }
-        return false;
+        return list;
+    }
+
+    public Session findSessionByCode(String sessionCode) {
+        if (sessionCode == null) return null;
+        for (Session s : allSessions) {
+            if (s.getSessionCode().equalsIgnoreCase(sessionCode.trim())) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    // HC-01: Ayni hocaya ayni saatte iki ders atanamaz
+    public boolean hasInstructorConflict(String instructorId, TimeSlot candidate) {
+        return findInstructorConflict(instructorId, candidate, null) != null;
+    }
+
+    public Session findInstructorConflict(String instructorId, TimeSlot candidate, Session excludedSession) {
+        for (Session s : getScheduledSessions()) {
+            if (s == excludedSession) continue;
+            if (s.getCourse().getInstructorId().equalsIgnoreCase(instructorId)
+                    && s.getAssignedSlot().overlapsWith(candidate)) {
+                return s;
+            }
+        }
+        return null;
     }
 
     // HC-02: Ayni odaya/laba ayni saatte iki ders atanamaz
     public boolean hasRoomConflict(String roomId, TimeSlot candidate) {
+        return findRoomConflict(roomId, candidate, null) != null;
+    }
+
+    public Session findRoomConflict(String roomId, TimeSlot candidate, Session excludedSession) {
         for (Session s : getScheduledSessions()) {
+            if (s == excludedSession) continue;
             if (s.getAssignedRoom().getRoomId().equalsIgnoreCase(roomId)
                     && s.getAssignedSlot().overlapsWith(candidate)) {
-                return true;
+                return s;
             }
         }
-        return false;
+        return null;
     }
 
     // HC-03: Ayni sinif duzeyindeki (Year 1-4) dersler cakisamaz
     public boolean hasYearGroupConflict(int yearGroup, TimeSlot candidate) {
+        return findYearGroupConflict(yearGroup, candidate, null) != null;
+    }
+
+    public Session findYearGroupConflict(int yearGroup, TimeSlot candidate, Session excludedSession) {
         for (Session s : getScheduledSessions()) {
+            if (s == excludedSession) continue;
             if (s.getCourse().getYearGroup() == yearGroup
                     && s.getAssignedSlot().overlapsWith(candidate)) {
-                return true;
+                return s;
             }
         }
-        return false;
+        return null;
     }
 
     public Session getScheduledTheorySession(String courseCode) {
@@ -93,32 +138,89 @@ public class Timetable {
         return null;
     }
 
-    // SC-03: Ogrenci programinda ayni gun icinde bosluk (gap) kontrolu
-    public boolean hasGapForYearOnDay(int yearGroup, TimeSlot candidate) {
-        int minStart = candidate.getStartHour();
-        int maxEnd = candidate.getEndHour();
-        int totalHours = candidate.getDuration();
-        int countOnDay = 0;
-
+    public Session getScheduledLabSession(String courseCode) {
         for (Session s : getScheduledSessions()) {
-            if (s.getCourse().getYearGroup() == yearGroup
-                    && s.getAssignedSlot().getDay().equalsIgnoreCase(candidate.getDay())) {
-                countOnDay++;
-                minStart = Math.min(minStart, s.getAssignedSlot().getStartHour());
-                maxEnd = Math.max(maxEnd, s.getAssignedSlot().getEndHour());
-                totalHours += s.getAssignedSlot().getDuration();
+            if (s.getCourse().getCourseCode().equalsIgnoreCase(courseCode)
+                    && "L".equalsIgnoreCase(s.getSessionType())) {
+                return s;
             }
         }
-        if (countOnDay == 0) return false;
-        return (maxEnd - minStart) > totalHours;
+        return null;
+    }
+
+    // SC-03: Ogrenci programinda ayni gun icinde bosluk (gap) kontrolu
+    public boolean hasGapForYearOnDay(int yearGroup, TimeSlot candidate) {
+        return hasGapForYearOnDay(yearGroup, candidate, null);
+    }
+
+    public boolean hasGapForYearOnDay(int yearGroup, TimeSlot candidate, Session excludedSession) {
+        return getMaxIdleGapForYearOnDay(yearGroup, candidate, excludedSession) > 0;
+    }
+
+    public int getMaxIdleGapForYearOnDay(int yearGroup, TimeSlot candidate, Session excludedSession) {
+        List<TimeSlot> slotsOnDay = new ArrayList<>();
+        slotsOnDay.add(candidate);
+
+        for (Session s : getScheduledSessions()) {
+            if (s == excludedSession) continue;
+            if (s.getCourse().getYearGroup() == yearGroup
+                    && s.getAssignedSlot().getDay().equalsIgnoreCase(candidate.getDay())) {
+                slotsOnDay.add(s.getAssignedSlot());
+            }
+        }
+        if (slotsOnDay.size() < 2) return 0;
+
+        slotsOnDay.sort(Comparator.comparingInt(TimeSlot::getStartHour));
+        int maxGap = 0;
+        int prevEnd = slotsOnDay.get(0).getEndHour();
+        for (int i = 1; i < slotsOnDay.size(); i++) {
+            TimeSlot curr = slotsOnDay.get(i);
+            if (curr.getStartHour() > prevEnd) {
+                maxGap = Math.max(maxGap, curr.getStartHour() - prevEnd);
+            }
+            prevEnd = Math.max(prevEnd, curr.getEndHour());
+        }
+        return maxGap;
+    }
+
+    // SC-04: Ayni gun icinde bir hocanin kesintisiz maksimum ders saati
+    public int getMaxConsecutiveTeachingHours(String instructorId, TimeSlot candidate, Session excludedSession) {
+        List<TimeSlot> slotsOnDay = new ArrayList<>();
+        slotsOnDay.add(candidate);
+
+        for (Session s : getScheduledSessions()) {
+            if (s == excludedSession) continue;
+            if (s.getCourse().getInstructorId().equalsIgnoreCase(instructorId)
+                    && s.getAssignedSlot().getDay().equalsIgnoreCase(candidate.getDay())) {
+                slotsOnDay.add(s.getAssignedSlot());
+            }
+        }
+
+        slotsOnDay.sort(Comparator.comparingInt(TimeSlot::getStartHour));
+        int maxRun = 0;
+        int currentStart = slotsOnDay.get(0).getStartHour();
+        int currentEnd = slotsOnDay.get(0).getEndHour();
+        for (int i = 1; i < slotsOnDay.size(); i++) {
+            TimeSlot next = slotsOnDay.get(i);
+            if (next.getStartHour() <= currentEnd) {
+                currentEnd = Math.max(currentEnd, next.getEndHour());
+            } else {
+                maxRun = Math.max(maxRun, currentEnd - currentStart);
+                currentStart = next.getStartHour();
+                currentEnd = next.getEndHour();
+            }
+        }
+        maxRun = Math.max(maxRun, currentEnd - currentStart);
+        return maxRun;
     }
 
     // SCREEN 4: Sinif duzeyine gore haftalik tablo ve o sinifin yerlesemeyen dersleri
-    public void printYearTimetable(int year) {
-        System.out.println("\n==================== YEAR " + year + " WEEKLY TIMETABLE ====================");
-        System.out.printf("%-13s | %-15s | %-15s | %-15s | %-15s | %-15s%n",
-                "TIME", "Mon", "Tue", "Wed", "Thu", "Fri");
-        System.out.println("----------------------------------------------------------------------------------------------------");
+    public String formatYearTimetable(int year) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n==================== YEAR ").append(year).append(" WEEKLY TIMETABLE ====================\n");
+        sb.append(String.format("%-13s | %-15s | %-15s | %-15s | %-15s | %-15s%n",
+                "TIME", "Mon", "Tue", "Wed", "Thu", "Fri"));
+        sb.append("----------------------------------------------------------------------------------------------------\n");
 
         for (int hour = 9; hour < 17; hour++) {
             String timeLabel = String.format("%02d:00-%02d:00", hour, hour + 1);
@@ -126,21 +228,28 @@ public class Timetable {
             for (int d = 0; d < DAYS.length; d++) {
                 cells[d] = findCellLabel(year, DAYS[d], hour);
             }
-            System.out.printf("%-13s | %-15s | %-15s | %-15s | %-15s | %-15s%n",
-                    timeLabel, cells[0], cells[1], cells[2], cells[3], cells[4]);
+            sb.append(String.format("%-13s | %-15s | %-15s | %-15s | %-15s | %-15s%n",
+                    timeLabel, cells[0], cells[1], cells[2], cells[3], cells[4]));
         }
 
-        System.out.println("\n[Unscheduled Sessions for Year " + year + "]");
+        sb.append("\n[Unscheduled Sessions for Year ").append(year).append("]\n");
         boolean anyUnscheduled = false;
         for (Session s : getUnscheduledSessions()) {
             if (s.getCourse().getYearGroup() == year) {
                 anyUnscheduled = true;
-                System.out.println(" - " + s.getSessionCode() + " [" + s.getFailureCategory() + "]: " + s.getFailureReason());
+                sb.append(" - ").append(s.getSessionCode())
+                        .append(" [").append(s.getFailureCategory()).append("]: ")
+                        .append(s.getFailureReason()).append("\n");
             }
         }
         if (!anyUnscheduled) {
-            System.out.println(" - None (All Year " + year + " sessions scheduled).");
+            sb.append(" - None (All Year ").append(year).append(" sessions scheduled).\n");
         }
+        return sb.toString();
+    }
+
+    public void printYearTimetable(int year) {
+        System.out.print(formatYearTimetable(year));
     }
 
     private String findCellLabel(int year, String day, int hour) {
@@ -156,57 +265,125 @@ public class Timetable {
     }
 
     // MENU 4: Tum yerlesen oturumlarin listesi
-    public void printAllScheduledSessions() {
-        System.out.println("\n=== ALL SCHEDULED SESSIONS ===");
+    public String formatAllScheduledSessions() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n=== ALL SCHEDULED SESSIONS ===\n");
         List<Session> scheduled = getScheduledSessions();
         if (scheduled.isEmpty()) {
-            System.out.println("No sessions scheduled yet.");
-            return;
+            sb.append("No sessions scheduled yet.\n");
+            return sb.toString();
         }
         for (Session s : scheduled) {
-            System.out.printf("%-10s | Year %d | Inst: %-4s | %-17s | Room: %s (%s)%n",
+            sb.append(String.format("%-10s | %-34s | Year %d | Inst: %-4s | %-17s | Room: %s (%s)%n",
                     s.getSessionCode(),
+                    s.getCourse().getCourseTitle(),
                     s.getCourse().getYearGroup(),
                     s.getCourse().getInstructorId(),
                     s.getAssignedSlot().toString(),
                     s.getAssignedRoom().getRoomId(),
-                    s.getAssignedRoom().getRoomType());
+                    s.getAssignedRoom().getRoomType()));
         }
+        return sb.toString();
+    }
+
+    public void printAllScheduledSessions() {
+        System.out.print(formatAllScheduledSessions());
     }
 
     // SCREEN 5: Yerlesemeyen oturumlar (NO ROOM vs CONSTRAINT) + Soft Constraint uyarilari
-    public void printConflictReport() {
-        System.out.println("\n=== UNSCHEDULED SESSIONS & CONFLICT REPORT ===");
+    public String formatConflictReport() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n=== UNSCHEDULED SESSIONS & CONFLICT REPORT ===\n");
 
-        System.out.println("\n[1] NO ROOM (Capacity / Room Type Shortage):");
+        sb.append("\n[1] NO ROOM (Capacity / Room Type Shortage):\n");
         boolean hasNoRoom = false;
         for (Session s : getUnscheduledSessions()) {
             if ("NO ROOM".equalsIgnoreCase(s.getFailureCategory())) {
                 hasNoRoom = true;
-                System.out.println(" - " + s.getSessionCode() + " (Year " + s.getCourse().getYearGroup()
-                        + ", " + s.getCourse().getStudentCount() + " students): " + s.getFailureReason());
+                sb.append(" - ").append(s.getSessionCode())
+                        .append(" (Year ").append(s.getCourse().getYearGroup())
+                        .append(", ").append(s.getCourse().getStudentCount())
+                        .append(" students): ").append(s.getFailureReason()).append("\n");
             }
         }
-        if (!hasNoRoom) System.out.println(" - None");
+        if (!hasNoRoom) sb.append(" - None\n");
 
-        System.out.println("\n[2] CONSTRAINT CONFLICTS (Instructor / Year / Fixed-Time):");
+        sb.append("\n[2] CONSTRAINT CONFLICTS & MANUAL REMOVALS:\n");
         boolean hasConstraint = false;
         for (Session s : getUnscheduledSessions()) {
             if (!"NO ROOM".equalsIgnoreCase(s.getFailureCategory())) {
                 hasConstraint = true;
-                System.out.println(" - " + s.getSessionCode() + " (Year " + s.getCourse().getYearGroup()
-                        + ", Inst " + s.getCourse().getInstructorId() + "): " + s.getFailureReason());
+                sb.append(" - ").append(s.getSessionCode())
+                        .append(" [").append(s.getFailureCategory()).append("]")
+                        .append(" (Year ").append(s.getCourse().getYearGroup())
+                        .append(", Inst ").append(s.getCourse().getInstructorId())
+                        .append("): ").append(s.getFailureReason()).append("\n");
             }
         }
-        if (!hasConstraint) System.out.println(" - None");
+        if (!hasConstraint) sb.append(" - None\n");
 
-        System.out.println("\n[3] SOFT CONSTRAINT WARNINGS (SC-01..SC-04):");
+        sb.append("\n[3] SOFT CONSTRAINT WARNINGS (SC-01..SC-04):\n");
         if (softWarnings.isEmpty()) {
-            System.out.println(" - None");
+            sb.append(" - None\n");
         } else {
             for (String w : softWarnings) {
-                System.out.println(" - " + w);
+                sb.append(" - ").append(w).append("\n");
             }
         }
+        return sb.toString();
+    }
+
+    public void printConflictReport() {
+        System.out.print(formatConflictReport());
+    }
+
+    public String formatWarningsLog(List<String> inputWarnings) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== SYSTEM WARNINGS LOG ===\n");
+        sb.append("\n[1] Input Loading Warnings:\n");
+        if (inputWarnings == null || inputWarnings.isEmpty()) {
+            sb.append(" - None\n");
+        } else {
+            for (String w : inputWarnings) {
+                sb.append(" - ").append(w).append("\n");
+            }
+        }
+        sb.append("\n[2] Soft Constraint Warnings (SC-01..SC-04):\n");
+        if (softWarnings.isEmpty()) {
+            sb.append(" - None\n");
+        } else {
+            for (String w : softWarnings) {
+                sb.append(" - ").append(w).append("\n");
+            }
+        }
+        return sb.toString();
+    }
+
+    // MENU 8 / FR-08: Tum yil tablolari, oturum listesi, cakisma ve uyari raporlarini output/ altina kaydet
+    public List<String> exportAllReports(String outputDir, DataLoader data) throws IOException {
+        Path dirPath = Paths.get(outputDir);
+        Files.createDirectories(dirPath);
+
+        List<String> savedFiles = new ArrayList<>();
+        for (int year = 1; year <= 4; year++) {
+            Path yearPath = dirPath.resolve("timetable_year_" + year + ".txt");
+            Files.writeString(yearPath, formatYearTimetable(year).trim() + System.lineSeparator(), StandardCharsets.UTF_8);
+            savedFiles.add(yearPath.toString());
+        }
+
+        Path allSessionsPath = dirPath.resolve("all_scheduled_sessions.txt");
+        Files.writeString(allSessionsPath, formatAllScheduledSessions().trim() + System.lineSeparator(), StandardCharsets.UTF_8);
+        savedFiles.add(allSessionsPath.toString());
+
+        Path unscheduledPath = dirPath.resolve("unscheduled_report.txt");
+        Files.writeString(unscheduledPath, formatConflictReport().trim() + System.lineSeparator(), StandardCharsets.UTF_8);
+        savedFiles.add(unscheduledPath.toString());
+
+        Path warningsPath = dirPath.resolve("warnings_log.txt");
+        List<String> inputWarnings = (data != null) ? data.getWarnings() : new ArrayList<>();
+        Files.writeString(warningsPath, formatWarningsLog(inputWarnings).trim() + System.lineSeparator(), StandardCharsets.UTF_8);
+        savedFiles.add(warningsPath.toString());
+
+        return savedFiles;
     }
 }
